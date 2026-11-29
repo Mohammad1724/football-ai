@@ -115,10 +115,18 @@ fun V2App(viewModel: V2ViewModel) {
                         onRefresh = viewModel::refreshNow,
                         onMatchClick = viewModel::openMatch,
                     )
-                    V2Tab.PREDICTIONS -> PredictionsPlaceholder(
+                    V2Tab.PREDICTIONS -> PredictionsScreen(
+                        data = data,
+                        analyses = analyses,
+                        leagueOrderSlugs = settings.leagueOrder,
+                        hiddenLeagues = settings.hiddenLeagues,
+                        onMatchClick = viewModel::openMatch,
                         onSettingsClick = { showSettings = true },
                     )
-                    V2Tab.HISTORY -> HistoryPlaceholder(
+                    V2Tab.HISTORY -> HistoryScreen(
+                        data = data,
+                        analyses = analyses,
+                        onMatchClick = viewModel::openMatch,
                         onSettingsClick = { showSettings = true },
                     )
                 }
