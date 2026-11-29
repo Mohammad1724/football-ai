@@ -19,6 +19,8 @@ import okhttp3.Request
 data class V2DataState(
     /** Parsed bundles keyed by league slug; empty until the first load lands. */
     val bundles: Map<String, V2BundleDto> = emptyMap(),
+    /** Season history per league (slice 3: feeds the prediction engine). */
+    val histories: Map<String, V2HistoryDto> = emptyMap(),
     val live: V2LiveDto? = null,
     /** Newest `generatedAt` across the loaded bundles — the data's own freshness. */
     val dataGeneratedAt: Instant? = null,
@@ -77,6 +79,7 @@ class V2DataRepository(
         scope.launch {
             var anySuccess = false
             val fresh = mutableMapOf<String, V2BundleDto>()
+            val freshHistories = mutableMapOf<String, V2HistoryDto>()
             var freshLive: V2LiveDto? = null
             withContext(Dispatchers.IO) {
                 for (league in V2Leagues.DEFAULT_ORDER) {
@@ -84,6 +87,14 @@ class V2DataRepository(
                     if (text != null) {
                         parseBundle(text)?.let { fresh[league.slug] = it }
                         if (fresh.containsKey(league.slug)) anySuccess = true
+                    }
+                    val historyText = fetchAndCache(
+                        "$RAW_BASE/${league.slug}/history.json",
+                        historyFileName(league.slug),
+                    )
+                    if (historyText != null) {
+                        parseHistory(historyText)?.let { freshHistories[league.slug] = it }
+                        if (freshHistories.containsKey(league.slug)) anySuccess = true
                     }
                 }
                 val liveText = fetchAndCache("$RAW_BASE/live.json", LIVE_FILE_NAME)
@@ -98,6 +109,7 @@ class V2DataRepository(
                     val merged = current.bundles + fresh
                     current.copy(
                         bundles = merged,
+                        histories = current.histories + freshHistories,
                         live = freshLive ?: current.live,
                         dataGeneratedAt = newestGeneratedAt(merged),
                         refreshing = false,
@@ -120,13 +132,18 @@ class V2DataRepository(
 
     private fun readAll(): V2DataState {
         val bundles = mutableMapOf<String, V2BundleDto>()
+        val histories = mutableMapOf<String, V2HistoryDto>()
         for (league in V2Leagues.DEFAULT_ORDER) {
             val text = readCachedOrSeed("${league.slug}.json") ?: continue
             parseBundle(text)?.let { bundles[league.slug] = it }
+            readCachedOrSeed(historyFileName(league.slug))?.let { historyText ->
+                parseHistory(historyText)?.let { histories[league.slug] = it }
+            }
         }
         val live = readCachedOrSeed(LIVE_FILE_NAME)?.let { parseLive(it) }
         return V2DataState(
             bundles = bundles,
+            histories = histories,
             live = live,
             dataGeneratedAt = newestGeneratedAt(bundles),
         )
@@ -150,10 +167,10 @@ class V2DataRepository(
                 ?: return@use null
             // Only cache content that actually parses as the expected document,
             // so a captive-portal HTML page can never poison the cache.
-            val valid = if (fileName == LIVE_FILE_NAME) {
-                parseLive(text) != null
-            } else {
-                parseBundle(text) != null
+            val valid = when {
+                fileName == LIVE_FILE_NAME -> parseLive(text) != null
+                fileName.endsWith(HISTORY_FILE_SUFFIX) -> parseHistory(text) != null
+                else -> parseBundle(text) != null
             }
             if (!valid) return@use null
             File(cacheDir, fileName).writeText(text)
@@ -163,6 +180,9 @@ class V2DataRepository(
 
     private fun parseBundle(text: String): V2BundleDto? =
         runCatching { json.decodeFromString(V2BundleDto.serializer(), text) }.getOrNull()
+
+    private fun parseHistory(text: String): V2HistoryDto? =
+        runCatching { json.decodeFromString(V2HistoryDto.serializer(), text) }.getOrNull()
 
     private fun parseLive(text: String): V2LiveDto? =
         runCatching { json.decodeFromString(V2LiveDto.serializer(), text) }.getOrNull()
@@ -177,6 +197,9 @@ class V2DataRepository(
         private const val ASSETS_DIR = "v2data"
         private const val CACHE_DIR_NAME = "v2data"
         private const val LIVE_FILE_NAME = "live.json"
+        private const val HISTORY_FILE_SUFFIX = "-history.json"
+
+        fun historyFileName(slug: String): String = "$slug$HISTORY_FILE_SUFFIX"
 
         /** Bundles are regenerated daily; half a day old is already worth a refresh. */
         private const val STALE_MS = 12L * 60L * 60L * 1000L

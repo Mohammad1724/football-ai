@@ -73,6 +73,8 @@ fun HomeScreen(
     onCloseSearch: () -> Unit,
     onSettingsClick: () -> Unit,
     onRefresh: () -> Unit,
+    /** Slice 3: tapping a match row opens the match page. */
+    onMatchClick: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalV2Palette.current
@@ -194,6 +196,7 @@ fun HomeScreen(
                         league = league,
                         fixtures = fixtures,
                         liveById = liveById,
+                        onMatchClick = onMatchClick,
                     )
                 }
             }
@@ -329,6 +332,7 @@ private fun LeagueGroupCard(
     league: V2League,
     fixtures: List<V2FixtureDto>,
     liveById: Map<Long, V2LiveMatchDto>,
+    onMatchClick: (Long) -> Unit,
 ) {
     val palette = LocalV2Palette.current
     Column(
@@ -353,7 +357,11 @@ private fun LeagueGroupCard(
                     modifier = Modifier.padding(horizontal = 14.dp),
                 )
             }
-            V2MatchRow(fixture = fixture, live = liveById[fixture.id])
+            V2MatchRow(
+                fixture = fixture,
+                live = liveById[fixture.id],
+                onClick = { onMatchClick(fixture.id) },
+            )
         }
         Box(modifier = Modifier.height(6.dp))
     }

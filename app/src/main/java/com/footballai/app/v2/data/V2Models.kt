@@ -12,9 +12,11 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * DTOs for the football-ai-data v2 contract (see DATA_CONTRACT.md in
- * football-ai-data). Only the fields the app shell consumes are declared;
- * the parser ignores everything else (per-match `details`, `history.json`
- * enrichment) — those arrive in later slices.
+ * football-ai-data). Only the fields the app consumes are declared; the
+ * parser ignores everything else.
+ *
+ * Slice 3 added the per-match `details` and the `history.json` DTOs, so the
+ * match page and the prediction wiring can read them.
  */
 
 /**
@@ -100,6 +102,90 @@ data class V2BundleDto(
     val features: V2FeaturesDto? = null,
     val fixtures: List<V2FixtureDto> = emptyList(),
     val table: List<V2TableRowDto> = emptyList(),
+    /** Per-match detail keyed by match id as a string. */
+    val details: Map<String, V2MatchDetailDto> = emptyMap(),
+)
+
+/** One player in a lineup. `shirtNumber` is a string in the real feed. */
+@Serializable
+data class V2PlayerDto(
+    @Serializable(with = FlexibleStringSerializer::class) val playerId: String = "",
+    val name: String,
+    @Serializable(with = FlexibleStringSerializer::class) val shirtNumber: String = "",
+    /** 0 GK, 1 DEF, 2 MID, 3 FWD. */
+    val positionId: Int = 3,
+)
+
+@Serializable
+data class V2TeamLineupDto(
+    val formation: String? = null,
+    val formationSource: String? = null,
+    val coach: String? = null,
+    val starters: List<V2PlayerDto> = emptyList(),
+    val substitutes: List<V2PlayerDto>? = null,
+)
+
+@Serializable
+data class V2LineupsDto(
+    val home: V2TeamLineupDto? = null,
+    val away: V2TeamLineupDto? = null,
+)
+
+@Serializable
+data class V2UnavailablePlayerDto(
+    @Serializable(with = FlexibleStringSerializer::class) val playerId: String = "",
+    val name: String,
+    val reason: String? = null,
+)
+
+@Serializable
+data class V2UnavailableListsDto(
+    val home: List<V2UnavailablePlayerDto> = emptyList(),
+    val away: List<V2UnavailablePlayerDto> = emptyList(),
+)
+
+@Serializable
+data class V2EventDto(
+    val minute: Int = 0,
+    val type: String = "",
+    val team: String = "",
+    val player: String? = null,
+    val assist: String? = null,
+    val homeScore: Int? = null,
+    val awayScore: Int? = null,
+)
+
+@Serializable
+data class V2MatchDetailDto(
+    val matchId: Long = 0,
+    val homeXg: Double? = null,
+    val awayXg: Double? = null,
+    val lineups: V2LineupsDto? = null,
+    val unavailable: V2UnavailableListsDto? = null,
+    val events: List<V2EventDto> = emptyList(),
+)
+
+/** One played match of the season, as the engine rates teams from it. */
+@Serializable
+data class V2HistoryMatchDto(
+    val id: Long = 0,
+    val date: String = "",
+    val kickoffUtc: String,
+    val season: String = "",
+    val home: V2TeamDto,
+    val away: V2TeamDto,
+    val homeGoals: Int,
+    val awayGoals: Int,
+    val homeXg: Double? = null,
+    val awayXg: Double? = null,
+)
+
+@Serializable
+data class V2HistoryDto(
+    val contractVersion: Int = 2,
+    val league: V2LeagueInfoDto,
+    val generatedAt: String,
+    val matches: List<V2HistoryMatchDto> = emptyList(),
 )
 
 @Serializable
