@@ -57,6 +57,8 @@ fun V2App(viewModel: V2ViewModel) {
     val palette = LocalV2Palette.current
     val settings by viewModel.settings.collectAsState()
     val data by viewModel.data.collectAsState()
+    val analyses by viewModel.analyses.collectAsState()
+    val selectedMatchId by viewModel.selectedMatchId.collectAsState()
 
     var tab by rememberSaveable { mutableStateOf(V2Tab.HOME) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -73,7 +75,10 @@ fun V2App(viewModel: V2ViewModel) {
                 .fillMaxSize()
                 .padding(padding),
         ) {
+            val selectedAnalysis = selectedMatchId?.let { analyses[it] }
             if (showSettings) {
+                // Settings has priority over the match page: its gear opens
+                // settings on top of the match, and back returns to the match.
                 SettingsScreen(
                     settings = settings,
                     data = data,
@@ -82,6 +87,14 @@ fun V2App(viewModel: V2ViewModel) {
                     onLeagueVisibleChange = viewModel::setLeagueVisible,
                     onLeagueOrderChange = viewModel::setLeagueOrder,
                     onRefresh = viewModel::refreshNow,
+                )
+            } else if (selectedAnalysis != null) {
+                // Slice 3: the match page is full-screen; the floating nav is
+                // hidden while it is open. Back returns to Home.
+                MatchScreen(
+                    analysis = selectedAnalysis,
+                    onBack = viewModel::closeMatch,
+                    onSettingsClick = { showSettings = true },
                 )
             } else {
                 when (tab) {
@@ -100,6 +113,7 @@ fun V2App(viewModel: V2ViewModel) {
                         },
                         onSettingsClick = { showSettings = true },
                         onRefresh = viewModel::refreshNow,
+                        onMatchClick = viewModel::openMatch,
                     )
                     V2Tab.PREDICTIONS -> PredictionsPlaceholder(
                         onSettingsClick = { showSettings = true },

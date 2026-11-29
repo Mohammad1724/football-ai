@@ -1,5 +1,6 @@
 package com.footballai.app.v2.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -17,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,14 +45,17 @@ fun TeamNameText(
     modifier: Modifier = Modifier,
     textAlign: TextAlign = TextAlign.Start,
     fontWeight: FontWeight = FontWeight.Normal,
+    /** Defaults to palette ink; the pitch tags pass white explicitly. */
+    color: androidx.compose.ui.graphics.Color? = null,
+    fontSize: androidx.compose.ui.unit.TextUnit = 13.5.sp,
 ) {
     val palette = LocalV2Palette.current
     val wrapped = if (name.any { it in 'a'..'z' || it in 'A'..'Z' }) "$LRM$name$LRM" else name
     Text(
         text = wrapped,
         modifier = modifier,
-        color = palette.ink,
-        fontSize = 13.5.sp,
+        color = color ?: palette.ink,
+        fontSize = fontSize,
         fontWeight = fontWeight,
         textAlign = textAlign,
         maxLines = 1,
@@ -104,6 +110,8 @@ fun V2MatchRow(
     fixture: V2FixtureDto,
     live: V2LiveMatchDto?,
     modifier: Modifier = Modifier,
+    /** Slice 3: tapping a row opens the match page. Defaults to no-op. */
+    onClick: (() -> Unit)? = null,
 ) {
     val palette = LocalV2Palette.current
     val status = live?.status ?: fixture.status
@@ -114,6 +122,8 @@ fun V2MatchRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
