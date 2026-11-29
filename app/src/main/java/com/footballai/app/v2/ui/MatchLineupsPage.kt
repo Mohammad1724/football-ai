@@ -365,13 +365,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlayer(
         cornerRadius = CornerRadius(6.dp.toPx()),
     )
     drawText(
-        textMeasurer = textMeasurer,
-        text = name,
+        textLayoutResult = measured,
         topLeft = Offset(labelLeft + 5.dp.toPx(), labelTop + 2.dp.toPx()),
-        style = TextStyle(color = Color.White, fontSize = 9.sp),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        constraints = androidx.compose.ui.unit.Constraints(maxWidth = (76.dp.toPx()).toInt()),
     )
 }
 

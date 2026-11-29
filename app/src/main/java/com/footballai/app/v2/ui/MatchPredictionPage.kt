@@ -27,8 +27,8 @@ import com.footballai.app.v2.theme.LocalV2Palette
 import com.footballai.engine.confidence.ConfidenceLevel
 import com.footballai.engine.model.MatchOutcome
 
-private val CorrectChipBackground = Color(0xFF14301F)
-private val CorrectChipText = Color(0xFF3FB96B)
+val CorrectChipBackground = Color(0xFF14301F)
+val CorrectChipText = Color(0xFF3FB96B)
 
 /**
  * Sub-page 1 (spec step 1): the forecast LOCKED before kickoff.
