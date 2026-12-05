@@ -124,7 +124,9 @@ fun V2MatchRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            // 14dp vertical padding puts a one-line row at the 48dp minimum
+            // touch target; it was ~40dp with 10dp.
+            .padding(horizontal = 14.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TeamNameText(
