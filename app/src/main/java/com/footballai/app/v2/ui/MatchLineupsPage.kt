@@ -199,10 +199,10 @@ private data class PlayerPlacement(
 private fun placeTeam(lineup: V2TeamLineupDto, isHome: Boolean): List<PlayerPlacement> {
     val starters = lineup.starters
     if (starters.isEmpty()) return emptyList()
-    val gk = starters.firstOrNull { it.positionId == 0 }
-    val defs = starters.filter { it.positionId == 1 }
-    val mids = starters.filter { it.positionId == 2 }
-    val fwds = starters.filter { it.positionId == 3 }
+    val gk = starters.firstOrNull { (it.positionId ?: 3) == 0 }
+    val defs = starters.filter { (it.positionId ?: 3) == 1 }
+    val mids = starters.filter { (it.positionId ?: 3) == 2 }
+    val fwds = starters.filter { (it.positionId ?: 3) == 3 }
     val formation = lineup.formation
         ?.split("-")
         ?.mapNotNull { it.trim().toIntOrNull() }

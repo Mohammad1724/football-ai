@@ -65,6 +65,9 @@ fun numFa(value: Double, decimals: Int = 1): String =
 
 fun intFa(value: Int): String = Formatters.localizeDigits(value.toString(), "fa")
 
+/** Localizes the digits of a text value (e.g. an event minute "45+3"). */
+fun intFa(value: String): String = Formatters.localizeDigits(value, "fa")
+
 /**
  * Slice 3: the match page (spec step 1). Five swipeable sub-pages under one
  * tab bar; the floating bottom bar is hidden while this page is open.

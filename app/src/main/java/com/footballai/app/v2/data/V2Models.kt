@@ -112,8 +112,9 @@ data class V2PlayerDto(
     @Serializable(with = FlexibleStringSerializer::class) val playerId: String = "",
     val name: String,
     @Serializable(with = FlexibleStringSerializer::class) val shirtNumber: String = "",
-    /** 0 GK, 1 DEF, 2 MID, 3 FWD. */
-    val positionId: Int = 3,
+    /** 0 GK, 1 DEF, 2 MID, 3 FWD. Null when the feed publishes no position
+     *  (seen on some substitutes); callers fall back to 3. */
+    val positionId: Int? = null,
 )
 
 @Serializable
@@ -146,7 +147,12 @@ data class V2UnavailableListsDto(
 
 @Serializable
 data class V2EventDto(
-    val minute: Int = 0,
+    /**
+     * The feed writes stoppage-time minutes as strings ("45+3", "90+2"),
+     * plain minutes as numbers. Both decode to their text form; the value
+     * is only ever displayed, never computed on.
+     */
+    @Serializable(with = FlexibleStringSerializer::class) val minute: String = "0",
     val type: String = "",
     val team: String = "",
     val player: String? = null,
