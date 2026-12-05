@@ -292,14 +292,14 @@ private fun ThemeModeSegmented(
             .clip(RoundedCornerShape(999.dp))
             .background(palette.card)
             .border(1.dp, palette.hairline, RoundedCornerShape(999.dp))
-            .padding(3.dp),
+            .padding(4.dp),
     ) {
         options.forEach { (option, label) ->
             val selected = mode == option
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(40.dp)
+                    .height(48.dp)
                     .clip(RoundedCornerShape(999.dp))
                     .background(if (selected) palette.accent else palette.card.copy(alpha = 0f))
                     .clickable { onThemeModeChange(option) },
@@ -357,7 +357,7 @@ private fun DataFreshnessCard(
             }
             Box(
                 modifier = Modifier
-                    .height(44.dp)
+                    .height(48.dp)
                     .clip(RoundedCornerShape(999.dp))
                     .background(if (data.refreshing) palette.hairline else palette.accent)
                     .clickable(enabled = !data.refreshing) { onRefresh() }

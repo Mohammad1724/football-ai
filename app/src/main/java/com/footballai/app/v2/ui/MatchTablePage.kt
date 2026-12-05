@@ -74,7 +74,7 @@ fun MatchTablePage(analysis: V2MatchAnalysis) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(text = intFa(row.position), color = palette.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(0.7f), textAlign = TextAlign.Center)
-                TeamNameText(name = row.name, modifier = Modifier.weight(2.2f), fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal)
+                TeamNameText(name = row.nameFa ?: row.name, modifier = Modifier.weight(2.2f), fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal)
                 listOf(row.played, row.won, row.drawn, row.lost, row.goalsFor, row.goalsAgainst).forEach {
                     Text(text = intFa(it), color = palette.ink, fontSize = 12.sp, modifier = Modifier.weight(0.75f), textAlign = TextAlign.Center)
                 }

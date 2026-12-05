@@ -389,7 +389,7 @@ fun HistoryScreen(
                                             Text(
                                                 text = "${intFa(week.total)} بازی",
                                                 color = palette.inkFaint,
-                                                fontSize = 10.sp,
+                                                fontSize = 10.5.sp,
                                                 maxLines = 1,
                                             )
                                         }
@@ -476,7 +476,7 @@ private fun SectionCard(
         Text(
             text = title,
             color = palette.ink,
-            fontSize = 13.sp,
+            fontSize = 13.5.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = 10.dp),
         )

@@ -7,6 +7,7 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -41,8 +42,14 @@ data class V2TeamDto(
     @Serializable(with = FlexibleStringSerializer::class) val teamId: String,
     val name: String,
     val shortName: String? = null,
+    /**
+     * Persian display name from [V2TeamNames]. NOT part of the JSON — the
+     * repository fills it in right after decoding, so seed reads, cache
+     * reads and fetch validation all carry it uniformly.
+     */
+    @Transient val nameFa: String? = null,
 ) {
-    val displayName: String get() = shortName?.takeIf { it.isNotBlank() } ?: name
+    val displayName: String get() = nameFa ?: shortName?.takeIf { it.isNotBlank() } ?: name
 }
 
 @Serializable
@@ -91,6 +98,8 @@ data class V2TableRowDto(
     val goalsAgainst: Int = 0,
     val goalDifference: Int = 0,
     val points: Int = 0,
+    /** Persian display name from [V2TeamNames]; filled in after decoding, not JSON. */
+    @Transient val nameFa: String? = null,
 )
 
 @Serializable

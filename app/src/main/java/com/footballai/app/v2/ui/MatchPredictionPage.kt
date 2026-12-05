@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -97,7 +98,7 @@ fun MatchPredictionPage(analysis: V2MatchAnalysis) {
                         .background(
                             if (prediction.verdictCorrect) CorrectChipBackground else palette.liveContainer,
                         )
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
                 ) {
                     Text(
                         text = if (prediction.verdictCorrect) "پیش‌بینی درست ✓" else "پیش‌بینی غلط ✗",
@@ -339,7 +340,10 @@ fun MatchPredictionPage(analysis: V2MatchAnalysis) {
                         color = palette.inkMuted,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(end = 10.dp),
+                        // Fixed column: stoppage-time minutes ("45+3") are
+                        // wider than plain ones and must not push the scorer
+                        // column ragged or clip against it.
+                        modifier = Modifier.width(40.dp).padding(end = 10.dp),
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(

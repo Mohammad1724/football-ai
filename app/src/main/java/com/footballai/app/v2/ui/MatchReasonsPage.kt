@@ -325,7 +325,7 @@ private fun analysisTableRows(analysis: V2MatchAnalysis): List<MiniRowData> =
             MiniRowData(
                 position = it.position,
                 teamId = it.teamId,
-                name = it.name,
+                name = it.nameFa ?: it.name,
                 played = it.played,
                 won = it.won,
                 drawn = it.drawn,
@@ -460,8 +460,8 @@ private fun FactorBarRow(labelFa: String, deltaHomeWinPct: Double, side: V2Facto
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(8.dp)
                 .padding(top = 5.dp)
+                .height(8.dp)
                 .clip(RoundedCornerShape(999.dp))
                 .background(palette.background),
         ) {

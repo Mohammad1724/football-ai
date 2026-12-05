@@ -244,7 +244,7 @@ private fun ForecastCard(
             Text(
                 text = title,
                 color = palette.ink,
-                fontSize = 13.sp,
+                fontSize = 13.5.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp),
             )

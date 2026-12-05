@@ -47,6 +47,7 @@ import com.footballai.app.v2.V2Leagues
 import com.footballai.app.v2.data.V2DataState
 import com.footballai.app.v2.data.V2FixtureDto
 import com.footballai.app.v2.data.V2LiveMatchDto
+import com.footballai.app.v2.data.V2TeamDto
 import com.footballai.app.v2.theme.LocalV2Palette
 import java.time.LocalDate
 
@@ -207,10 +208,14 @@ fun HomeScreen(
 private fun V2FixtureDto.matchesQuery(query: String): Boolean {
     val needle = query.trim().lowercase()
     if (needle.isEmpty()) return false
-    return home.name.lowercase().contains(needle) ||
-        home.shortName?.lowercase()?.contains(needle) == true ||
-        away.name.lowercase().contains(needle) ||
-        away.shortName?.lowercase()?.contains(needle) == true
+    // Both scripts work: the Persian name («پرسپولیس»), the Latin name and
+    // the Latin short name all match. Persian has no case, so lowercasing
+    // the needle only affects the Latin side.
+    fun V2TeamDto.matches(): Boolean =
+        nameFa?.contains(needle) == true ||
+            name.lowercase().contains(needle) ||
+            shortName?.lowercase()?.contains(needle) == true
+    return home.matches() || away.matches()
 }
 
 @Composable
@@ -345,7 +350,7 @@ private fun LeagueGroupCard(
         Text(
             text = league.nameFa,
             color = palette.ink,
-            fontSize = 13.sp,
+            fontSize = 13.5.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp),
         )

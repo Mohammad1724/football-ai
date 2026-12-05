@@ -179,13 +179,60 @@ class V2DataRepository(
     }.getOrNull()
 
     private fun parseBundle(text: String): V2BundleDto? =
-        runCatching { json.decodeFromString(V2BundleDto.serializer(), text) }.getOrNull()
+        runCatching { json.decodeFromString(V2BundleDto.serializer(), text) }
+            .getOrNull()
+            ?.withPersianNames()
 
     private fun parseHistory(text: String): V2HistoryDto? =
-        runCatching { json.decodeFromString(V2HistoryDto.serializer(), text) }.getOrNull()
+        runCatching { json.decodeFromString(V2HistoryDto.serializer(), text) }
+            .getOrNull()
+            ?.withPersianNames()
 
     private fun parseLive(text: String): V2LiveDto? =
-        runCatching { json.decodeFromString(V2LiveDto.serializer(), text) }.getOrNull()
+        runCatching { json.decodeFromString(V2LiveDto.serializer(), text) }
+            .getOrNull()
+            ?.withPersianNames()
+
+    /**
+     * Persian display names are an app-side presentation layer (the mirror
+     * carries Latin names only), so they are attached here — the single
+     * place every decoded document passes through, whichever route it
+     * arrived by (assets seed, on-device cache, or a validated fetch).
+     * Match details/lineups carry player names, not team names, and are
+     * deliberately left untouched.
+     */
+    private fun V2TeamDto.withPersianName(): V2TeamDto =
+        copy(nameFa = V2TeamNames.persianName(teamId))
+
+    private fun V2BundleDto.withPersianNames(): V2BundleDto = copy(
+        fixtures = fixtures.map { fixture ->
+            fixture.copy(
+                home = fixture.home.withPersianName(),
+                away = fixture.away.withPersianName(),
+            )
+        },
+        table = table.map { row ->
+            row.copy(nameFa = V2TeamNames.persianName(row.teamId))
+        },
+    )
+
+    private fun V2HistoryDto.withPersianNames(): V2HistoryDto = copy(
+        matches = matches.map { match ->
+            match.copy(
+                home = match.home.withPersianName(),
+                away = match.away.withPersianName(),
+            )
+        },
+    )
+
+    private fun V2LiveDto.withPersianNames(): V2LiveDto = copy(
+        matches = matches.map { match ->
+            match.copy(
+                home = match.home.withPersianName(),
+                away = match.away.withPersianName(),
+            )
+        },
+    )
 
     private fun newestGeneratedAt(bundles: Map<String, V2BundleDto>): Instant? =
         bundles.values.mapNotNull { runCatching { Instant.parse(it.generatedAt) }.getOrNull() }
